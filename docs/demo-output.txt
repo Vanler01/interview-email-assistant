@@ -1,0 +1,51 @@
+[read] Interview Appointment for AI Engineer on 30th Jul, 2026                -> 3 rows via html-table
+[read] Interview Appointment for AI Engineer on 31th Jul, 2026                -> 2 rows via html-table
+[read] RE: interview appointment for ai engineer on 29th Jul 2026             -> 2 rows via text-table
+[read] Fwd: Interview Appointment for AI Engineer on 30th Jul, 2026           -> 3 rows via html-table
+[read] Interview Appointment for AI Enginer on 31th Jul, 2026                 -> 1 rows via text-table
+[read] Interview Appointment for Sales & Marketing Trainee on 30th Jul ,2026  -> 2 rows via html-table
+[read] Interview Appointment for Sales and Marketing Trainee on 1st Aug, 2026 -> 2 rows via llm
+[read] Interview Appointment for Data Analyst Intern on 30th Jul, 2026        -> 1 rows via html-table
+[skip] Weekly AI newsletter: agents in production                             (not an interview appointment)
+[warn] David Tan: อ่านวัน/เวลาไม่ได้ (31 Jul 2026 TBD)
+[done] groups=3 skipped=1 llm_requests=1 line_pushes=0 (dry-run)
+──── LINE (dry-run) ────
+📋 สรุปนัดสัมภาษณ์: AI Engineer
+ทั้งหมด 8 คน · จาก 5 อีเมล
+
+🗓 พ. 29 Jul 2026
+  10:00  Siriporn Mee
+  15:00  Nattapong Kaew
+
+🗓 พฤ. 30 Jul 2026
+  09:00  Kanya Srisuk
+  10:30  Peter Lim
+  13:30  Somchai Rattana
+
+🗓 ศ. 31 Jul 2026
+  09:30  Arthit Boonmee
+  14:00  Ploy Chanthra
+  14:00  Wanida Chaiyo
+
+⚠️ ต้องตรวจเอง 1 รายการ:
+  • David Tan: อ่านวัน/เวลาไม่ได้ (31 Jul 2026 TBD)
+
+──── LINE (dry-run) ────
+📋 สรุปนัดสัมภาษณ์: Data Analyst Intern
+ทั้งหมด 1 คน · จาก 1 อีเมล
+
+🗓 พฤ. 30 Jul 2026
+  16:00  Krit Phan
+
+──── LINE (dry-run) ────
+📋 สรุปนัดสัมภาษณ์: Sales & Marketing Trainee
+ทั้งหมด 4 คน · จาก 2 อีเมล
+
+🗓 พฤ. 30 Jul 2026
+  10:00  John Carter
+  11:00  Malee Thongdee
+
+🗓 ส. 01 Aug 2026
+  09:15  Tanawat Suksan
+  10:30  Nicha Wongsa
+

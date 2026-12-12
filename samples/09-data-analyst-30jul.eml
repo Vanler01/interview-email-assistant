@@ -1,0 +1,25 @@
+From: HR Team <hr@example.com>
+To: recruit@example.com
+Subject: Interview Appointment for Data Analyst Intern on 30th Jul, 2026
+Date: Thu, 23 Jul 2026 13:00:00 +0700
+Message-ID: <09-data-analyst-30jul.eml@example.com>
+MIME-Version: 1.0
+Content-Type: multipart/alternative;
+ boundary="===============4676990190143014360=="
+
+--===============4676990190143014360==
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+
+This email contains an HTML table.
+
+--===============4676990190143014360==
+Content-Type: text/html; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+MIME-Version: 1.0
+
+<p>Dear team,</p><p>Please find the interview schedule below.</p><table borde=
+r=3D'1'><tr><th>Name</th><th>Date</th><th>Time</th></tr><tr><td>Krit Phan</td=
+><td>30 Jul 2026</td><td>16:00</td></tr></table><p>Best regards,<br>HR</p>
+
+--===============4676990190143014360==--

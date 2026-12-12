@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>Skill test for AI Engineer Trainee_Tanayot Luo</title>
+<style>
+  @page { size: A4; margin: 16mm 16mm 16mm 16mm; }
+  * { box-sizing: border-box; }
+  body { font-family: "Sukhumvit Set", -apple-system, sans-serif; color: #1d2433; font-size: 10.5pt; line-height: 1.55; margin: 0; }
+  h1 { font-size: 20pt; margin: 0 0 2px; }
+  h2 { font-size: 13pt; margin: 18px 0 6px; padding-bottom: 3px; border-bottom: 2px solid #06c755; }
+  .sub { color: #667085; margin-bottom: 10px; }
+  table { border-collapse: collapse; width: 100%; margin: 6px 0; font-size: 9.5pt; }
+  th, td { border: 1px solid #e4e7ec; padding: 4px 7px; text-align: left; vertical-align: top; }
+  th { background: #f2f4f7; }
+  .flow { display: grid; grid-template-columns: 1fr 18px 1fr 18px 1fr; row-gap: 10px; align-items: stretch; margin: 8px 0; }
+  tr { page-break-inside: avoid; }
+  .box { border: 1.5px solid #98a2b3; border-radius: 8px; padding: 6px 8px; font-size: 9pt; background: #fafbfc; }
+  .box b { display: block; font-size: 10pt; }
+  .ai { border-color: #7f56d9; background: #f9f5ff; }
+  .line { border-color: #06c755; background: #ecfdf3; }
+  .arrow { align-self: center; color: #667085; font-size: 14pt; }
+  .two { display: flex; gap: 14px; }
+  .two > div { flex: 1; }
+  pre { background: #f8fafc; border: 1px solid #e4e7ec; border-radius: 6px; padding: 8px 10px; font-size: 8.8pt; line-height: 1.4; white-space: pre-wrap; margin: 6px 0; font-family: "Sukhumvit Set", Menlo, monospace; }
+  .chat { background: #8cabd9; border-radius: 10px; padding: 10px; }
+  .bubble { background: #fff; border-radius: 10px; padding: 8px 10px; font-size: 8.8pt; white-space: pre-wrap; line-height: 1.4; margin-bottom: 6px; }
+  .ok { color: #067647; font-weight: 600; }
+  .warn { color: #b54708; font-weight: 600; }
+  .page { page-break-before: always; }
+  small { color: #667085; }
+</style>
+</head>
+<body>
+<h1>Skill test for AI Engineer Trainee</h1>
+<div class="sub">AI Assistant: สรุปอีเมลนัดสัมภาษณ์ แล้วส่งให้ผู้เกี่ยวข้องทาง LINE · Tanayot Luo · ธันวาคม 2026</div>
+
+<h2>1. โจทย์</h2>
+<p>สร้าง AI Assistant อ่านอีเมลที่เข้ามา ถ้า Subject มีเนื้อหาเหมือนกันบางส่วน (ต่างกันแค่วันที่) ให้นำตารางสัมภาษณ์ในอีเมล (ชื่อผู้สมัคร · ตำแหน่ง · วันเวลา) มาต่อกัน <b>เรียงจากวันที่ก่อนหน้าไปมากสุด</b>. อีเมลตำแหน่งอื่น เช่น Sales &amp; Marketing <b>สรุปแยก</b> แล้ว <b>ส่งสรุปให้คนที่เกี่ยวข้องทาง LINE</b></p>
+
+<h2>2. การทำงาน (pipeline)</h2>
+<div class="flow">
+  <div class="box"><b>📥 อ่านอีเมล</b>IMAP (Gmail App Password, read-only) หรือไฟล์ .eml สำหรับเดโม</div><div class="arrow">→</div>
+  <div class="box"><b>🗂 จัดกลุ่ม</b>ตัด Subject เป็น "for &lt;ตำแหน่ง&gt; on &lt;วันที่&gt;" · ไม่สนตัวพิมพ์ เว้นวรรค Re:/Fwd: · &amp; = and · fuzzy จับคำพิมพ์ผิด</div><div class="arrow">→</div>
+  <div class="box"><b>📑 ดึงตาราง</b>HTML table → ตารางข้อความ (| หรือ tab) · วันที่อยู่ช่องเดียวหรือแยกช่องก็ได้ · ไม่มีวันที่ในตาราง → ใช้วันจาก Subject</div>
+  <div class="box ai" style="grid-column:1"><b>🤖 AI สำรอง</b>เฉพาะอีเมลที่ <u>ไม่มีตาราง</u> · Gemini ตอบเป็น JSON schema · ตัดแถวที่ชื่อไม่อยู่ในอีเมล</div><div class="arrow">→</div>
+  <div class="box"><b>🔀 รวม · ตัดซ้ำ · เรียง</b>ต่อกลุ่มตำแหน่ง เก่า → ใหม่ · แถวซ้ำจากอีเมล Fwd ตัดออก</div><div class="arrow">→</div>
+  <div class="box line"><b>💬 LINE</b>Messaging API push · dry-run เป็นค่าเริ่มต้น · จำกัดจำนวน push · แบ่งข้อความเกิน 5,000 ตัวอักษร</div>
+</div>
+<p><small>Trigger ใช้งานจริง: ตั้ง cron / n8n Schedule ทุก 15 นาที เรียก <code>python -m assistant --imap --llm gemini --send</code> (เก็บ Message-ID ที่ส่งแล้ว เพื่อไม่ส่งซ้ำ: ดูข้อ 7)</small></p>
+
+<h2 class="page">3. Input → Output (รันจริง)</h2>
+<div class="two">
+  <div>
+    <b>อีเมลตัวอย่าง 9 ฉบับ</b> (ชื่อสมมติทั้งหมด)
+    <table>
+      <tr><th>Subject</th><th>รูปแบบเนื้อหา</th></tr>
+      <tr><td>Interview Appointment for AI Engineer on 30th Jul, 2026</td><td>HTML table 3 แถว (ไม่เรียงเวลา)</td></tr>
+      <tr><td>… AI Engineer on <b>31th</b> Jul, 2026</td><td>HTML · วันเวลาช่องเดียว</td></tr>
+      <tr><td>… Sales &amp; Marketing Trainee on 30th Jul <b>,2026</b></td><td>หัวตารางภาษาไทย · เวลา "10:00 - 10:45"</td></tr>
+      <tr><td><b>RE:</b> interview appointment for ai engineer on <b>29th</b> Jul 2026</td><td>ตาราง | ไม่มีคอลัมน์วันที่</td></tr>
+      <tr><td><b>Fwd:</b> … AI Engineer on 30th Jul, 2026</td><td>สำเนาของฉบับแรก</td></tr>
+      <tr><td>… Sales <b>and</b> Marketing Trainee on 1st Aug, 2026</td><td><b>ไม่มีตาราง</b> เป็นประโยค</td></tr>
+      <tr><td>… AI <b>Enginer</b> on 31th Jul, 2026</td><td>ตาราง tab · "2:00 PM" · เวลา "TBD"</td></tr>
+      <tr><td>Weekly AI newsletter …</td><td>ไม่เกี่ยว</td></tr>
+      <tr><td>… Data Analyst Intern on 30th Jul, 2026</td><td>ตำแหน่งที่ 3</td></tr>
+    </table>
+  </div>
+  <div>
+    <b>ข้อความที่ส่งเข้า LINE</b> (3 ข้อความ · แสดง 2)
+    <div class="chat">
+<div class="bubble">📋 สรุปนัดสัมภาษณ์: AI Engineer
+ทั้งหมด 8 คน · จาก 5 อีเมล
+
+🗓 พ. 29 Jul 2026
+  10:00  Siriporn Mee
+  15:00  Nattapong Kaew
+
+🗓 พฤ. 30 Jul 2026
+  09:00  Kanya Srisuk
+  10:30  Peter Lim
+  13:30  Somchai Rattana
+
+🗓 ศ. 31 Jul 2026
+  09:30  Arthit Boonmee
+  14:00  Ploy Chanthra
+  14:00  Wanida Chaiyo
+
+⚠️ ต้องตรวจเอง 1 รายการ:
+  • David Tan: อ่านวัน/เวลาไม่ได้ (31 Jul 2026 TBD)</div>
+<div class="bubble">📋 สรุปนัดสัมภาษณ์: Sales &amp; Marketing Trainee
+ทั้งหมด 4 คน · จาก 2 อีเมล
+
+🗓 พฤ. 30 Jul 2026
+  10:00  John Carter
+  11:00  Malee Thongdee
+
+🗓 ส. 01 Aug 2026
+  09:15  Tanawat Suksan
+  10:30  Nicha Wongsa</div>
+    </div>
+    <small>จาก <code>python -m assistant --demo --llm mock</code> · ข้อความที่ 3: Data Analyst Intern (1 คน)</small>
+  </div>
+</div>
+
+<h2>4. กรณีพิเศษที่จัดการ</h2>
+<table>
+  <tr><th>กรณี</th><th>วิธีจัดการ</th><th>ทำไม</th></tr>
+  <tr><td>Subject สะกดต่างกัน ("31th", " ,2026", ตัวพิมพ์, เว้นวรรค, Re:/Fwd:)</td><td>จัดกลุ่มจาก <b>ส่วนตำแหน่ง</b> ที่ normalize แล้ว ไม่ใช่ทั้ง Subject</td><td>ตัวอย่างในโจทย์เองก็สะกดไม่ตรงกัน</td></tr>
+  <tr><td>"Sales &amp; Marketing" กับ "Sales and Marketing"</td><td>แปลง &amp; → and ก่อนเทียบ</td><td>คนเขียนอีเมลใช้ทั้งสองแบบ</td></tr>
+  <tr><td>พิมพ์ผิด "AI Enginer"</td><td>fuzzy match ≥ 0.88 (difflib)</td><td>วัดจริง: Enginer = 0.95 รวม · "Senior AI Engineer" 0.76, "Data Engineer" 0.83 <b>ไม่รวม</b></td></tr>
+  <tr><td>อีเมล Fwd ซ้ำ</td><td>ตัดแถวที่ ชื่อ + เวลา ซ้ำ</td><td>กันคนเดียวโผล่สองครั้ง</td></tr>
+  <tr><td>ตารางไม่มีคอลัมน์วันที่</td><td>ใช้วันที่จาก Subject</td><td>อีเมลแบบ "ตารางพรุ่งนี้" มีแค่เวลา</td></tr>
+  <tr><td>เวลาเป็น "TBD" / อ่านไม่ได้</td><td><b>ไม่เดา</b> · แจ้งในข้อความ LINE ว่า "ต้องตรวจเอง"</td><td>ข้อมูลผิดแย่กว่าข้อมูลขาด</td></tr>
+  <tr><td>เนื้อหาไม่มีตาราง</td><td>AI สำรอง (Gemini, JSON schema, temperature 0) + ตรวจว่าชื่ออยู่ในอีเมลจริง และวันที่อ่านได้</td><td>กัน AI แต่งชื่อ (hallucination): มี test ป้อนชื่อปลอม แล้วต้องถูกตัด</td></tr>
+  <tr><td>AI ล่ม / quota หมด / ตอบไม่ใช่ JSON</td><td>ไม่ล่มทั้งระบบ · แจ้งเป็นรายการต้องตรวจ</td><td>ส่วนที่อ่านด้วยโค้ดยังส่งได้</td></tr>
+  <tr><td>อีเมลที่ไม่เกี่ยว</td><td>ข้าม (log ไว้)</td><td>—</td></tr>
+  <tr><td>ข้อความยาวเกิน LINE</td><td>แบ่งที่บรรทัด ≤ 5,000 ตัวอักษร · push ละ ≤ 5 ข้อความ</td><td>ข้อจำกัดของ LINE Messaging API</td></tr>
+</table>
+
+<h2>5. ผลทดสอบ (วัดจริง)</h2>
+<table>
+  <tr><th>รายการ</th><th>ผล</th></tr>
+  <tr><td>Unit / end-to-end tests</td><td class="ok">29 passed</td></tr>
+  <tr><td>ความแม่นบนอีเมลตัวอย่าง (13 แถวจริง)<br><small>เฉลยเขียนด้วยมือจากอีเมล ไม่ได้ลอกจาก output</small></td><td>โค้ดอย่างเดียว: precision 100%, recall 85% (11/13), เรียก AI 0 ครั้ง<br>โค้ด + AI สำรอง (<b>mock model</b>): precision 100%, recall 100% (13/13), เรียก AI <b>1 ครั้ง</b></td></tr>
+  <tr><td>Mutation check (ใส่บั๊กเองเพื่อดูว่า test จับได้ไหม)</td><td class="ok">6/6 จับได้: ไม่ตัดซ้ำ · ไม่เรียง · ไม่กัน hallucination · fuzzy หลวม · &amp;≠and · ไม่ตัด "th"</td></tr>
+  <tr><td>ความเร็ว (ส่วนที่ไม่ใช้ AI)</td><td>1,000 อีเมล = 86 ms (~86 µs/อีเมล) · Apple Silicon · Python 3.12</td></tr>
+</table>
+
+<h2 class="page">6. ทำไมออกแบบแบบนี้</h2>
+<table>
+  <tr><th>ทางเลือก</th><th>ข้อดี</th><th>ข้อเสีย</th><th>ตัดสิน</th></tr>
+  <tr><td><b>โค้ดอ่านตารางก่อน + AI เฉพาะที่จำเป็น</b> (ที่ทำ)</td><td>แม่น ฟรี เร็ว · อีเมล 8/9 ฉบับไม่ต้องใช้ AI · ตรวจย้อนได้</td><td>ต้องเขียนตัวอ่านหลายรูปแบบ</td><td class="ok">เลือก</td></tr>
+  <tr><td>ส่งทุกอีเมลให้ LLM สรุป</td><td>เขียนน้อย รองรับทุกรูปแบบ</td><td>เรียก AI 9 ครั้งแทน 1 · ช้าเป็นวินาที/ฉบับ · มีโอกาสแต่งชื่อ/เวลา · free tier มี rate limit</td><td>ไม่เลือก</td></tr>
+  <tr><td>เทียบ Subject ทั้งบรรทัด</td><td>ง่ายที่สุด</td><td>"30th" กับ "31th" ไม่เท่ากัน จึงไม่ถูกรวม (ผิดโจทย์)</td><td>ไม่เลือก</td></tr>
+  <tr><td>LINE Notify</td><td>ตั้งค่าง่าย</td><td><b>ปิดบริการแล้ว (2025)</b></td><td>ใช้ Messaging API แทน</td></tr>
+  <tr><td>n8n workflow</td><td>low-code, มี Gmail/LINE node</td><td>ทดสอบอัตโนมัติยากกว่า</td><td>ใช้เป็นตัวตั้งเวลาเรียกสคริปต์นี้ได้</td></tr>
+</table>
+
+<h2>7. ข้อจำกัด และสิ่งที่จะทำต่อ</h2>
+<ul>
+  <li><span class="warn">ยังไม่ได้ทดสอบกับบัญชีจริง:</span> Gemini, LINE push และ IMAP เขียนโค้ดครบแล้ว (ทดสอบรูปแบบ request ด้วย server ปลอม) แต่ยังไม่ได้ยิงจริง เพราะไม่ใช้ key จริงในงานส่ง</li>
+  <li>อีเมลตัวอย่างเขียนขึ้นเอง ถ้าได้อีเมลจริงของบริษัท จะเพิ่มรูปแบบตารางและเพิ่ม test</li>
+  <li>ต่อไป: (1) เก็บ Message-ID ที่ประมวลผลแล้ว (SQLite) เพื่อไม่ส่งซ้ำและส่งเฉพาะที่ใหม่ (2) ส่งเฉพาะกลุ่ม LINE ของแต่ละตำแหน่ง (map ตำแหน่ง → LINE_TO) (3) ใช้ Flex Message ให้อ่านง่ายขึ้น (4) ปุ่มยืนยัน/เลื่อนนัดใน LINE (5) export n8n workflow ที่เรียกสคริปต์นี้</li>
+</ul>
+
+<h2>8. โค้ด และวิธีรัน</h2>
+<p>โค้ด: <b>[ใส่ลิงก์ GitHub]</b> · รันเดโม: <code>python3 -m assistant --demo --llm mock</code> (ไม่ต้องติดตั้งอะไร ใช้ Python standard library) · ทดสอบ: <code>pytest -q</code></p>
+<p><small>ใช้ AI coding assistant (Claude Code) ช่วยเขียนโค้ด ผู้สมัครเป็นคนกำหนดการออกแบบ ตรวจผลลัพธ์ และอธิบายโค้ดได้ทุกส่วน</small></p>
+</body>
+</html>

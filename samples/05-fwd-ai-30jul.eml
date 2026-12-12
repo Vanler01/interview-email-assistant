@@ -1,0 +1,28 @@
+From: HR Team <hr@example.com>
+To: recruit@example.com
+Subject: Fwd: Interview Appointment for AI Engineer on 30th Jul, 2026
+Date: Thu, 23 Jul 2026 12:00:00 +0700
+Message-ID: <05-fwd-ai-30jul.eml@example.com>
+MIME-Version: 1.0
+Content-Type: multipart/alternative;
+ boundary="===============4666031676960021458=="
+
+--===============4666031676960021458==
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+
+This email contains an HTML table.
+
+--===============4666031676960021458==
+Content-Type: text/html; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+MIME-Version: 1.0
+
+<p>Dear team,</p><p>Please find the interview schedule below.</p><table borde=
+r=3D'1'><tr><th>Candidate Name</th><th>Position</th><th>Date</th><th>Time</th=
+></tr><tr><td>Somchai Rattana</td><td>AI Engineer</td><td>30 Jul 2026</td><td=
+>13:30</td></tr><tr><td>Kanya Srisuk</td><td>AI Engineer</td><td>30 Jul 2026<=
+/td><td>09:00</td></tr><tr><td>Peter Lim</td><td>AI Engineer</td><td>30 Jul 2=
+026</td><td>10:30</td></tr></table><p>Best regards,<br>HR</p>
+
+--===============4666031676960021458==--

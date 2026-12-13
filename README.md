@@ -19,6 +19,7 @@ Reads incoming emails. Emails whose subjects match except for the date (for exam
 
 ## Run (Python 3.10+, no packages needed)
 ```bash
+git clone https://github.com/Vanler01/interview-email-assistant.git && cd interview-email-assistant
 python3 -m assistant --demo              # 9 sample emails → LINE messages printed (dry-run)
 python3 -m assistant --demo --llm mock   # also reads the free-text email via the LLM fallback path
 python3 -m assistant --imap --llm gemini --send   # real mailbox + Gemini + real LINE push (fill .env first)

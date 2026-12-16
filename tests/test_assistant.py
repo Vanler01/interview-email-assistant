@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 
 from assistant import extract as ex
-from assistant.__main__ import mock_llm, run
+from assistant.__main__ import load_env, mock_llm, run
 from assistant.grouping import group_emails, normalise_position, parse_subject
 from assistant.models import Email
 from assistant.notify import LineNotifier
@@ -148,3 +148,15 @@ def test_push_payload_and_batching(monkeypatch):
     assert n.pushes == 2                                  # 5 + 2 messages
     assert sent[0][0].endswith("/v2/bot/message/push") and sent[0][1] == "Bearer test-token"
     assert sent[0][2]["to"] == "U123" and len(sent[0][2]["messages"]) == 5
+
+
+def test_load_env_ignores_inline_comments_and_empty_values(tmp_path, monkeypatch):
+    for k in ("LINE_TO", "IMAP_PASSWORD", "LINE_CHANNEL_ACCESS_TOKEN"):
+        monkeypatch.delenv(k, raising=False)
+    f = tmp_path / ".env"
+    f.write_text("LINE_TO=Uabc123   # userId\nIMAP_PASSWORD=            # app password\nLINE_CHANNEL_ACCESS_TOKEN=\n")
+    load_env(f)
+    import os
+    assert os.environ["LINE_TO"] == "Uabc123"
+    assert "IMAP_PASSWORD" not in os.environ
+    assert "LINE_CHANNEL_ACCESS_TOKEN" not in os.environ

@@ -26,7 +26,10 @@ def load_env(path: Path) -> None:
         for line in path.read_text().splitlines():
             if "=" in line and not line.lstrip().startswith("#"):
                 k, v = line.split("=", 1)
-                os.environ.setdefault(k.strip(), v.strip().strip('"'))
+                v = v.split(" #", 1)[0]  # drop trailing "   # comment" (as in .env.example)
+                v = v.strip().strip('"')
+                if v:  # an empty value means "not set"
+                    os.environ.setdefault(k.strip(), v)
 
 
 def mock_llm(prompt: str) -> str:
